@@ -7,7 +7,7 @@ export interface ModuleOptions {
   /**
    * Prefix for components
    * @defaultValue `S`
-   * @link https://ui3.nuxt.dev/getting-started/installation/nuxt#prefix
+   * @link https://liamederzeel.github.io/nuxt-schema-form/docs/getting-started#configuration
    */
   prefix?: string
 }
@@ -19,7 +19,7 @@ export default defineNuxtModule<ModuleOptions>({
     compatibility: {
       nuxt: '>=3.13.1'
     },
-    docs: 'https://ui3.nuxt.dev/getting-started/installation/nuxt'
+    docs: 'https://liamederzeel.github.io/nuxt-schema-form/docs/getting-started'
   },
   defaults: defaultOptions,
   setup(options, nuxt) {

@@ -1,7 +1,7 @@
 {
   "name": "@ederzeel/nuxt-schema-form",
   "version": "0.1.0",
-  "description": "A runtime form generator for nuxt",
+  "description": "Generate validated forms at runtime from JSON Schema, rendered with Nuxt UI",
   "type": "module",
   "exports": {
     ".": {
@@ -36,8 +36,12 @@
   },
   "keywords": [
     "nuxt",
-    "jsonSchema",
-    "form"
+    "nuxt-module",
+    "nuxt-ui",
+    "json-schema",
+    "form",
+    "form-generator",
+    "validation"
   ],
   "author": "Liam Ederzeel",
   "funding": "https://github.com/sponsors/liamederzeel",
@@ -45,7 +49,7 @@
   "bugs": {
     "url": "https://github.com/LiamEderzeel/nuxt-schema-form/issues"
   },
-  "homepage": "https://github.com/LiamEderzeel/nuxt-schema-form#readme",
+  "homepage": "https://liamederzeel.github.io/nuxt-schema-form/",
   "packageManager": "pnpm@10.17.1+sha512.17c560fca4867ae9473a3899ad84a88334914f379be46d455cbf92e5cf4b39d34985d452d2583baf19967fa76cb5c17bc9e245529d0b98745721aa7200ecaf7a",
   "devDependencies": {
     "@eslint/js": "catalog:",
