@@ -31,6 +31,10 @@ export function createMessagesTranslator({ locale, fallbackLocale, messages = {}
   }
 }
 
+export function resolveLocale(options: I18nOptions, vueI18nLocale?: string): string {
+  return options.locale ?? vueI18nLocale ?? options.fallbackLocale ?? 'en'
+}
+
 /** The part of the vue-i18n instance (Composer or legacy) we rely on. */
 export type VueI18nLike = {
   t: (key: string, params: Record<string, unknown>) => string

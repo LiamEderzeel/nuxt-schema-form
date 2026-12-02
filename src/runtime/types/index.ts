@@ -24,6 +24,8 @@ export type Translate = (key: string, params?: Record<string, unknown>) => strin
 export type I18nOptions = {
   locale?: string
   fallbackLocale?: string
+  /** Display format of date fields, defaults to `{ dateStyle: 'medium' }` */
+  dateFormat?: Intl.DateTimeFormatOptions
   messages?: Record<string, Messages>
   /** Takes precedence over `messages`; use it to plug in any i18n library */
   translate?: Translate

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { useFieldText } from '../composables/useFieldText'
-import { ref, watch } from 'vue'
+import { useSchemaT } from '../composables/useSchemaT'
+import { computed, ref, watch } from 'vue'
 import { CalendarDate, DateFormatter, getLocalTimeZone } from '@internationalized/date'
 
 const props = defineProps<{
@@ -12,7 +13,8 @@ const props = defineProps<{
 }>()
 const text = useFieldText(props)
 
-const df = new DateFormatter('nl-NL', { dateStyle: 'medium' })
+const { locale, dateFormat } = useSchemaT()
+const df = computed(() => new DateFormatter(locale.value, dateFormat.value))
 
 const value = defineModel<string>({ required: true, default: new Date().toISOString() })
 const valueDate = new Date(value.value)

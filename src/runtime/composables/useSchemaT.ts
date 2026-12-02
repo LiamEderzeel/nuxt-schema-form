@@ -1,16 +1,28 @@
-import { inject } from 'vue'
-import type { InjectionKey } from 'vue'
+import { computed, inject } from 'vue'
+import type { ComputedRef, InjectionKey } from 'vue'
 import type { Translate } from '../types'
-import { interpolate } from '../utils/i18n'
+import { interpolate, resolveLocale } from '../utils/i18n'
 
-export const translateKey: InjectionKey<Translate> = Symbol('schema-form-translate')
+export type I18nContext = {
+  translate: Translate
+  locale: ComputedRef<string>
+  dateFormat: ComputedRef<Intl.DateTimeFormatOptions>
+}
+
+export const i18nContextKey: InjectionKey<I18nContext> = Symbol('schema-form-i18n')
+
+export const defaultDateFormat: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }
 
 /** Translates `key`, falling back to `fallback` (the schema value or the built-in English text). */
 export function useSchemaT() {
-  const translate = inject(translateKey, undefined)
+  const context = inject(i18nContextKey, undefined)
 
   const t = (key: string, fallback?: string, params?: Record<string, unknown>) =>
-    translate?.(key, params) ?? (fallback === undefined ? undefined : interpolate(fallback, params))
+    context?.translate(key, params) ?? (fallback === undefined ? undefined : interpolate(fallback, params))
 
-  return { t }
+  return {
+    t,
+    locale: computed(() => context?.locale.value ?? resolveLocale({})),
+    dateFormat: computed(() => context?.dateFormat.value ?? defaultDateFormat)
+  }
 }

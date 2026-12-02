@@ -5,7 +5,8 @@ import {
   createMessagesTranslator,
   createVueI18nTranslator,
   fieldKey,
-  interpolate
+  interpolate,
+  resolveLocale
 } from '../src/runtime/utils/i18n'
 import type { Translate } from '../src/runtime/types'
 
@@ -91,5 +92,14 @@ describe('chainTranslators', () => {
     expect(t('a')).toBe('A1')
     expect(t('b')).toBe('B2')
     expect(t('c')).toBeUndefined()
+  })
+})
+
+describe('resolveLocale', () => {
+  it('prefers the option, then vue-i18n, then the fallback locale, then en', () => {
+    expect(resolveLocale({ locale: 'nl', fallbackLocale: 'de' }, 'fr')).toBe('nl')
+    expect(resolveLocale({ fallbackLocale: 'de' }, 'fr')).toBe('fr')
+    expect(resolveLocale({ fallbackLocale: 'de' })).toBe('de')
+    expect(resolveLocale({})).toBe('en')
   })
 })
