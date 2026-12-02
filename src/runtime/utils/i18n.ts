@@ -1,8 +1,8 @@
 import type { I18nOptions, Messages, Translate } from '../types'
 
-/** Array indices are stripped so every row of an array shares one translation. */
+/** Array indices become `$item` so every row shares one translation, distinct from the array's own key. */
 export function fieldKey(id: string, i18nKey?: string): string {
-  return i18nKey ?? id.replace(/\[\d+\]/g, '')
+  return i18nKey ?? id.replace(/\[\d+\]/g, '.$item')
 }
 
 export function interpolate(message: string, params?: Record<string, unknown>): string {

@@ -31,6 +31,7 @@ const props = defineProps<{
 const emit = defineEmits(['update:modelValue', 'submit'])
 const text = useFieldText(props)
 const { t } = text
+const itemKey = computed(() => (props.i18nKey ? `${props.i18nKey}.$item` : undefined))
 
 const massActions = computed(() => [
   [
@@ -69,7 +70,7 @@ const values = computed(() => {
 const geneateColumnsFromSchema = (items: PropertiesType): TableColumn<{}>[] => {
   if (!items.properties) return []
   const header = (key: string, title?: string) =>
-    t(`${fieldKey(props.id, props.i18nKey)}.${key}.title`, title) || key
+    t(`${fieldKey(props.id, props.i18nKey)}.$item.${key}.title`, title) || key
   const res: TableColumn<{}>[] = (Object.entries(items.properties) as [string, PropertiesType][]).map(
     ([key, value]): TableColumn<{}, unknown[]> => {
       if (value.type === 'array') {
@@ -250,7 +251,7 @@ const hidden = ref(false)
               :json-schema-path="
                 jsonSchemaPath?.length <= 0 ? `properties.${row.index}` : `${jsonSchemaPath}[${row.index}]`
               "
-              :i18n-key="i18nKey"
+              :i18n-key="itemKey"
               v-bind="items"
               :isRequired="false"
               class="mt-4"
@@ -269,7 +270,7 @@ const hidden = ref(false)
           :json-schema-path="
             jsonSchemaPath?.length <= 0 ? `properties.${model.index}` : `${jsonSchemaPath}[${model.index}]`
           "
-          :i18n-key="i18nKey"
+          :i18n-key="itemKey"
           v-bind="items"
           :isRequired="false"
           class="mt-4"

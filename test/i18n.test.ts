@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { createMessagesTranslator, fieldKey, interpolate } from '../src/runtime/utils/i18n'
 
 describe('fieldKey', () => {
-  it('strips array indices', () => {
-    expect(fieldKey('items[0].tags[12].name')).toBe('items.tags.name')
+  it('replaces array indices with $item', () => {
+    expect(fieldKey('items[0].tags[12].name')).toBe('items.$item.tags.$item.name')
+    expect(fieldKey('items[3]')).toBe('items.$item')
   })
 
   it('prefers the i18nKey override', () => {
