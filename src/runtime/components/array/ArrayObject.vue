@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { compileSchema } from 'json-schema-library'
 import SComponent from '../Component.vue'
+import { useFieldText } from '../../composables/useFieldText'
+import { fieldKey } from '../../utils/i18n'
 import { ref, toRaw, computed, h, resolveComponent } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { Row } from '@tanstack/vue-table'
@@ -11,6 +13,7 @@ const UButton = resolveComponent('UButton')
 
 const props = defineProps<{
   id: string
+  i18nKey?: string
   title?: string
   description?: string
   jsonSchemaPath: string
@@ -26,18 +29,20 @@ const props = defineProps<{
   setHidden?: (value: boolean) => void
 }>()
 const emit = defineEmits(['update:modelValue', 'submit'])
+const text = useFieldText(props)
+const { t } = text
 
-const massActions = [
+const massActions = computed(() => [
   [
     {
-      label: 'delete',
+      label: t('$form.delete', 'delete'),
       click: () => {
         massRemove()
         selectedRows.value = []
       }
     }
   ]
-]
+])
 
 const selectedRows = ref<{ __id: any }[]>([])
 const schemaObject = ref(compileSchema(props.items))
@@ -63,11 +68,13 @@ const values = computed(() => {
 
 const geneateColumnsFromSchema = (items: PropertiesType): TableColumn<{}>[] => {
   if (!items.properties) return []
+  const header = (key: string, title?: string) =>
+    t(`${fieldKey(props.id, props.i18nKey)}.${key}.title`, title) || key
   const res: TableColumn<{}>[] = (Object.entries(items.properties) as [string, PropertiesType][]).map(
     ([key, value]): TableColumn<{}, unknown[]> => {
       if (value.type === 'array') {
         return {
-          header: value.title || key,
+          header: header(key, value.title),
           accessorKey: key,
           cell: ({ getValue }) => {
             return getValue().length
@@ -75,7 +82,7 @@ const geneateColumnsFromSchema = (items: PropertiesType): TableColumn<{}>[] => {
         }
       }
       return {
-        header: value.title || key,
+        header: header(key, value.title),
         accessorKey: key
       }
     }
@@ -96,7 +103,7 @@ const columns = computed<TableColumn<{}>[]>(() => {
           variant: 'ghost',
           icon: 'i-lucide-chevron-down',
           square: true,
-          'aria-label': 'Expand',
+          'aria-label': t('$form.expand', 'Expand'),
           ui: {
             leadingIcon: ['transition-transform', row.getIsExpanded() ? 'duration-200 rotate-180' : '']
           },
@@ -119,7 +126,7 @@ const columns = computed<TableColumn<{}>[]>(() => {
                 align: 'end'
               },
               items: getRowItems(row),
-              'aria-label': 'Actions dropdown'
+              'aria-label': t('$form.actions', 'Actions')
             },
             () =>
               h(UButton, {
@@ -127,7 +134,7 @@ const columns = computed<TableColumn<{}>[]>(() => {
                 color: 'neutral',
                 variant: 'ghost',
                 class: 'ml-auto',
-                'aria-label': 'Actions dropdown'
+                'aria-label': t('$form.actions', 'Actions')
               })
           )
         )
@@ -141,11 +148,11 @@ const columns = computed<TableColumn<{}>[]>(() => {
 function getRowItems(row: Row<{}>) {
   return [
     {
-      label: 'edit',
+      label: t('$form.edit', 'edit'),
       onSelect: () => open(row.index)
     },
     {
-      label: 'delete',
+      label: t('$form.delete', 'delete'),
       onSelect: () => {
         remove(row.index)
         selectedRows.value = []
@@ -212,8 +219,8 @@ const hidden = ref(false)
 
 <template>
   <div>
-    <h2 v-if="props.title" class="mb-4 text-2xl leading-none tracking-tight">{{ props.title }}</h2>
-    <p v-if="props.description" class="mb-4">{{ props.description }}</p>
+    <h2 v-if="text.title.value" class="mb-4 text-2xl leading-none tracking-tight">{{ text.title.value }}</h2>
+    <p v-if="text.description.value" class="mb-4">{{ text.description.value }}</p>
 
     <div>
       <div class="flex justify-between items-center w-full px-4 py-3">
@@ -230,7 +237,7 @@ const hidden = ref(false)
         </div>
         <div class="flex gap-1.5 items-center">
           <UDropdownMenu v-if="selectedRows.length > 0" :items="massActions">
-            <UButton icon="i-heroicons-chevron-down" trailing color="neutral" size="xs"> Action </UButton>
+            <UButton icon="i-heroicons-chevron-down" trailing color="neutral" size="xs"> {{ t('$form.action', 'Action') }} </UButton>
           </UDropdownMenu>
         </div>
       </div>
@@ -243,6 +250,7 @@ const hidden = ref(false)
               :json-schema-path="
                 jsonSchemaPath?.length <= 0 ? `properties.${row.index}` : `${jsonSchemaPath}[${row.index}]`
               "
+              :i18n-key="i18nKey"
               v-bind="items"
               :isRequired="false"
               class="mt-4"
@@ -261,6 +269,7 @@ const hidden = ref(false)
           :json-schema-path="
             jsonSchemaPath?.length <= 0 ? `properties.${model.index}` : `${jsonSchemaPath}[${model.index}]`
           "
+          :i18n-key="i18nKey"
           v-bind="items"
           :isRequired="false"
           class="mt-4"
@@ -277,7 +286,7 @@ const hidden = ref(false)
                 model.value = undefined
               }
             "
-            >Save</UButton
+            > {{ t('$form.save', 'Save') }} </UButton
           >
           <UButton
             variant="outline"
@@ -287,7 +296,7 @@ const hidden = ref(false)
                 model.value = undefined
               }
             "
-            >Cancle</UButton
+            > {{ t('$form.cancel', 'Cancel') }} </UButton
           >
         </div>
       </div>

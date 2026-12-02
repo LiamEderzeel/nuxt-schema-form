@@ -7,8 +7,10 @@ import SMultiSelect from './MultiSelect.vue'
 
 const props = defineProps<{
   id: string
+  i18nKey?: string
   title?: string
   description?: string
+  placeholder?: string
   jsonSchemaPath: string
   items: PropertiesType & { required?: string[] }
   isRequired: boolean
@@ -40,6 +42,7 @@ const Renderer = () => {
       ...props,
       items: props.items as unknown as {
         id: string
+  i18nKey?: string
         enum: string[]
         enum_titles?: string[]
       },

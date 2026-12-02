@@ -5,7 +5,7 @@ import type { JsonSchema } from 'json-schema-library'
 import { computed, provide, ref } from 'vue'
 import { useRuntimeConfig } from '#imports'
 import type { Config } from '@ederzeel/json-schema-yup-transformer'
-import type { CustomValidation, I18nOptions } from '#schema-form-types'
+import type { CustomValidation, I18nOptions, Translate } from '#schema-form-types'
 import { allowEmptyEnums, getCustomValidationErrors } from '../utils/validation'
 import { createMessagesTranslator } from '../utils/i18n'
 import { translateKey } from '../composables/useSchemaT'
@@ -20,7 +20,8 @@ const translator = computed(() => {
   const i18n = { ...defaultI18n, ...props.options?.i18n }
   return i18n.translate ?? createMessagesTranslator(i18n)
 })
-provide(translateKey, (key, params) => translator.value(key, params))
+const translate: Translate = (key, params) => translator.value(key, params)
+provide(translateKey, translate)
 
 const value = defineModel<Record<string, unknown>>({ required: true })
 const formRef = ref()
@@ -92,7 +93,7 @@ const setHidden = (value: boolean) => (isHidden.value = value)
 
         <div class="mt-4 flex gap-2 justify-end">
           <slot name="submit">
-            <UButton class="btn mt-4" type="submit"> Submit </UButton>
+            <UButton class="btn mt-4" type="submit"> {{ translate('$form.submit') ?? 'Submit' }} </UButton>
           </slot>
         </div>
       </UForm>
