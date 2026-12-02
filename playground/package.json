@@ -21,6 +21,7 @@
     "@iconify-json/simple-icons": "catalog:",
     "@lezer/highlight": "catalog:",
     "@nuxt/ui": "catalog:",
+    "@nuxtjs/i18n": "catalog:",
     "@tanstack/charts": "catalog:",
     "codemirror": "catalog:",
     "nuxt": "catalog:",

@@ -1,0 +1,46 @@
+{
+  "$form": {
+    "optional": "optional",
+    "select": "Make a selection",
+    "selectDate": "Select a date",
+    "submit": "Submit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "edit",
+    "delete": "delete",
+    "action": "Action",
+    "errors": {
+      "required": "{label} is required",
+      "minLength": "{label} needs at least {minLength} characters",
+      "minimum": "{label} must be at least {minimum}",
+      "type": "{label} is not a valid {type}"
+    }
+  },
+  "firstname": {
+    "title": "First name",
+    "description": "Participant's first name",
+    "placeholder": "Jane"
+  },
+  "tentAmount": {
+    "title": "Tent size",
+    "description": "How many children fit in your tent?",
+    "placeholder": "Pick a size",
+    "enum": {
+      "1": "Just me",
+      "2": "2 people",
+      "3": "3 people",
+      "4": "4 people"
+    }
+  },
+  "birthday": {
+    "title": "Birthday"
+  },
+  "days": {
+    "title": "Days",
+    "placeholder": "Pick days",
+    "enum": {
+      "monday": "Monday",
+      "tuesday": "Tuesday"
+    }
+  }
+}
