@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { createMessagesTranslator, fieldKey, interpolate } from '../src/runtime/utils/i18n'
+import { ref } from 'vue'
+import {
+  chainTranslators,
+  createMessagesTranslator,
+  createVueI18nTranslator,
+  fieldKey,
+  interpolate
+} from '../src/runtime/utils/i18n'
+import type { Translate } from '../src/runtime/types'
 
 describe('fieldKey', () => {
   it('replaces array indices with $item', () => {
@@ -45,5 +53,43 @@ describe('createMessagesTranslator', () => {
 
   it('returns undefined without messages', () => {
     expect(createMessagesTranslator({ locale: 'nl' })('name.title')).toBeUndefined()
+  })
+})
+
+describe('createVueI18nTranslator', () => {
+  const messages: Record<string, Record<string, string>> = {
+    nl: { 'name.title': 'Naam' },
+    en: { 'name.title': 'Name', 'name.description': 'Your {what}' }
+  }
+  const i18n = (locale: string, fallbackLocale?: unknown) => ({
+    locale: ref(locale),
+    fallbackLocale: ref(fallbackLocale),
+    te: (key: string, l = locale) => key in (messages[l] ?? {}),
+    t: (key: string, params: Record<string, unknown>) =>
+      interpolate((messages[locale]?.[key] ?? messages.en?.[key])!, params)
+  })
+
+  it('translates existing keys', () => {
+    expect(createVueI18nTranslator(i18n('nl'))('name.title')).toBe('Naam')
+  })
+
+  it('returns undefined for missing keys so the schema value is used', () => {
+    expect(createVueI18nTranslator(i18n('nl'))('name.description')).toBeUndefined()
+  })
+
+  it('honors vue-i18n fallback locales', () => {
+    expect(createVueI18nTranslator(i18n('nl', 'en'))('name.description', { what: 'name' })).toBe('Your name')
+    expect(createVueI18nTranslator(i18n('nl', ['de', 'en']))('name.description', { what: 'x' })).toBe('Your x')
+  })
+})
+
+describe('chainTranslators', () => {
+  it('uses the first translator with a result', () => {
+    const a: Translate = key => (key === 'a' ? 'A1' : undefined)
+    const b: Translate = key => (key === 'a' ? 'A2' : key === 'b' ? 'B2' : undefined)
+    const t = chainTranslators(undefined, a, b)
+    expect(t('a')).toBe('A1')
+    expect(t('b')).toBe('B2')
+    expect(t('c')).toBeUndefined()
   })
 })

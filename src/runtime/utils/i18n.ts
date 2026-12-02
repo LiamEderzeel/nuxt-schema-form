@@ -1,3 +1,5 @@
+import { unref } from 'vue'
+import type { MaybeRef } from 'vue'
 import type { I18nOptions, Messages, Translate } from '../types'
 
 /** Array indices become `$item` so every row shares one translation, distinct from the array's own key. */
@@ -26,5 +28,33 @@ export function createMessagesTranslator({ locale, fallbackLocale, messages = {}
   return (key, params) => {
     const message = lookup(messages[locale ?? ''], key) ?? lookup(messages[fallbackLocale ?? ''], key)
     return message === undefined ? undefined : interpolate(message, params)
+  }
+}
+
+/** The part of the vue-i18n instance (Composer or legacy) we rely on. */
+export type VueI18nLike = {
+  t: (key: string, params: Record<string, unknown>) => string
+  te: (key: string, locale?: string) => boolean
+  locale: MaybeRef<string>
+  fallbackLocale?: MaybeRef<unknown>
+}
+
+export function createVueI18nTranslator(i18n: VueI18nLike): Translate {
+  return (key, params) => {
+    const fallbacks = [unref(i18n.fallbackLocale)].flat().filter(locale => typeof locale === 'string')
+    // `te` ignores fallback locales, but `t` honors them
+    const exists = i18n.te(key) || fallbacks.some(locale => i18n.te(key, locale))
+    return exists ? i18n.t(key, params ?? {}) : undefined
+  }
+}
+
+/** Uses the first translator that has a translation. */
+export function chainTranslators(...translators: (Translate | undefined)[]): Translate {
+  return (key, params) => {
+    for (const translate of translators) {
+      const message = translate?.(key, params)
+      if (message !== undefined) return message
+    }
+    return undefined
   }
 }

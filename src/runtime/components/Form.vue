@@ -2,12 +2,13 @@
 import SComponent from './Component.vue'
 import convertToYup from '@ederzeel/json-schema-yup-transformer'
 import type { JsonSchema } from 'json-schema-library'
-import { computed, provide, ref } from 'vue'
-import { useRuntimeConfig } from '#imports'
+import { computed, provide, ref, unref } from 'vue'
+import { useNuxtApp, useRuntimeConfig } from '#imports'
 import type { Config } from '@ederzeel/json-schema-yup-transformer'
 import type { CustomValidation, I18nOptions, Translate } from '#schema-form-types'
 import { allowEmptyEnums, getCustomValidationErrors } from '../utils/validation'
-import { createMessagesTranslator } from '../utils/i18n'
+import { chainTranslators, createMessagesTranslator, createVueI18nTranslator } from '../utils/i18n'
+import type { VueI18nLike } from '../utils/i18n'
 import { translateKey } from '../composables/useSchemaT'
 
 const props = defineProps<{
@@ -16,9 +17,15 @@ const props = defineProps<{
 }>()
 
 const defaultI18n = (useRuntimeConfig().public.schemaForm as { i18n?: I18nOptions } | undefined)?.i18n
+// Present when vue-i18n or @nuxtjs/i18n is installed
+const vueI18n = useNuxtApp().vueApp.config.globalProperties.$i18n as VueI18nLike | undefined
 const translator = computed(() => {
-  const i18n = { ...defaultI18n, ...props.options?.i18n }
-  return i18n.translate ?? createMessagesTranslator(i18n)
+  const { translate, ...i18n } = { ...defaultI18n, ...props.options?.i18n }
+  return chainTranslators(
+    translate,
+    vueI18n && createVueI18nTranslator(vueI18n),
+    createMessagesTranslator({ ...i18n, locale: i18n.locale ?? (vueI18n && unref(vueI18n.locale)) })
+  )
 })
 const translate: Translate = (key, params) => translator.value(key, params)
 provide(translateKey, translate)
