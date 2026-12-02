@@ -8,8 +8,13 @@ import type { Config } from '@ederzeel/json-schema-yup-transformer'
 import type { CustomValidation, I18nOptions, Translate } from '#schema-form-types'
 import { allowEmptyEnums, getCustomValidationErrors } from '../utils/validation'
 import { buildErrorConfig, mergeErrors } from '../utils/errors'
-import { chainTranslators, createMessagesTranslator, createVueI18nTranslator, resolveLocale } from '../utils/i18n'
-import type { VueI18nLike } from '../utils/i18n'
+import {
+  chainTranslators,
+  createMessagesTranslator,
+  createVueI18nTranslator,
+  findVueI18n,
+  resolveLocale
+} from '../utils/i18n'
 import { defaultDateFormat, i18nContextKey } from '../composables/useSchemaT'
 
 const props = defineProps<{
@@ -19,7 +24,7 @@ const props = defineProps<{
 
 const defaultI18n = (useRuntimeConfig().public.schemaForm as { i18n?: I18nOptions } | undefined)?.i18n
 // Present when vue-i18n or @nuxtjs/i18n is installed
-const vueI18n = useNuxtApp().vueApp.config.globalProperties.$i18n as VueI18nLike | undefined
+const vueI18n = findVueI18n(useNuxtApp())
 const i18nOptions = computed(() => ({ ...defaultI18n, ...props.options?.i18n }))
 const locale = computed(() => resolveLocale(i18nOptions.value, vueI18n && unref(vueI18n.locale)))
 const translator = computed(() => {

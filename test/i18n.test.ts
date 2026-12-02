@@ -5,6 +5,7 @@ import {
   createMessagesTranslator,
   createVueI18nTranslator,
   fieldKey,
+  findVueI18n,
   interpolate,
   resolveLocale
 } from '../src/runtime/utils/i18n'
@@ -101,5 +102,30 @@ describe('resolveLocale', () => {
     expect(resolveLocale({ fallbackLocale: 'de' }, 'fr')).toBe('fr')
     expect(resolveLocale({ fallbackLocale: 'de' })).toBe('de')
     expect(resolveLocale({})).toBe('en')
+  })
+})
+
+describe('findVueI18n', () => {
+  const composer = { te: () => true, t: () => '', locale: ref('en') }
+  const host = (nuxt: unknown, property: unknown) => ({
+    $i18n: nuxt,
+    vueApp: { config: { globalProperties: { $i18n: property } } }
+  })
+
+  it('prefers the composer on the nuxt app', () => {
+    expect(findVueI18n(host(composer, { locale: ref('en') }))).toBe(composer)
+  })
+
+  it('uses `$i18n.global` for plain vue-i18n', () => {
+    expect(findVueI18n(host(undefined, { global: composer }))).toBe(composer)
+  })
+
+  it('uses a legacy `$i18n` that has te', () => {
+    expect(findVueI18n(host(undefined, composer))).toBe(composer)
+  })
+
+  it('returns undefined when vue-i18n is not installed', () => {
+    expect(findVueI18n(host(undefined, undefined))).toBeUndefined()
+    expect(findVueI18n(host(undefined, { locale: ref('en') }))).toBeUndefined()
   })
 })

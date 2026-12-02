@@ -43,6 +43,18 @@ export type VueI18nLike = {
   fallbackLocale?: MaybeRef<unknown>
 }
 
+type I18nHost = { $i18n?: unknown; vueApp: { config: { globalProperties: { $i18n?: unknown } } } }
+
+/**
+ * `@nuxtjs/i18n` exposes the composer as `$i18n` on the nuxt app and replaces the global property with its own
+ * object; plain vue-i18n keeps the composer at `$i18n.global`.
+ */
+export function findVueI18n({ $i18n, vueApp }: I18nHost): VueI18nLike | undefined {
+  const property = vueApp.config.globalProperties.$i18n as { global?: unknown } | undefined
+  const candidates = [$i18n, property?.global, property]
+  return candidates.find((candidate): candidate is VueI18nLike => typeof (candidate as VueI18nLike)?.te === 'function')
+}
+
 export function createVueI18nTranslator(i18n: VueI18nLike): Translate {
   return (key, params) => {
     const fallbacks = [unref(i18n.fallbackLocale)].flat().filter(locale => typeof locale === 'string')

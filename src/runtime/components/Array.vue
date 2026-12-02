@@ -42,7 +42,6 @@ const Renderer = () => {
       ...props,
       items: props.items as unknown as {
         id: string
-  i18nKey?: string
         enum: string[]
         enum_titles?: string[]
       },
