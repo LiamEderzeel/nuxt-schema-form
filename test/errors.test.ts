@@ -6,7 +6,7 @@ import type { Messages } from '../src/runtime/types'
 
 const schema = {
   type: 'object',
-  required: ['name', 'address'],
+  required: ['name', 'address', 'user.email'],
   properties: {
     name: { type: 'string', title: 'Name', minLength: 3 },
     age: { type: 'integer', minimum: 18 },
@@ -19,6 +19,7 @@ const schema = {
       type: 'array',
       items: { type: 'object', required: ['label'], properties: { label: { type: 'string' } } }
     },
+    'user.email': { type: 'string', title: 'Email' },
     custom: { type: 'object', properties: { code: { type: 'string', i18nKey: 'shared.code', minLength: 2 } } }
   }
 }
@@ -28,6 +29,7 @@ const messages: Messages = {
   name: { title: 'Naam' },
   address: { zip: { errors: { pattern: 'Postcode klopt niet' } } },
   tags: { $item: { label: { errors: { required: 'Label ontbreekt' } } } },
+  'user.email.errors.required': 'E-mail ontbreekt',
   shared: { code: { errors: { minLength: 'Code te kort' } } }
 }
 
@@ -42,7 +44,7 @@ async function errorFor(data: object, path: string, extra?: Parameters<typeof me
   }
 }
 
-const valid = { name: 'Jan', age: 20, address: { zip: '1234' }, tags: [{ label: 'a' }], custom: { code: 'ab' } }
+const valid = { name: 'Jan', 'user.email': 'a@b.nl', age: 20, address: { zip: '1234' }, tags: [{ label: 'a' }], custom: { code: 'ab' } }
 
 describe('buildErrorConfig', () => {
   it('uses the generic message with the translated label', async () => {
@@ -63,6 +65,10 @@ describe('buildErrorConfig', () => {
 
   it('honors i18nKey overrides', async () => {
     expect(await errorFor({ ...valid, custom: { code: 'a' } }, 'custom.code')).toBe('Code te kort')
+  })
+
+  it('supports property names containing a dot', async () => {
+    expect(await errorFor({ ...valid, 'user.email': '' }, '["user.email"]')).toBe('E-mail ontbreekt')
   })
 
   it('keeps the transformer message when nothing is translated', async () => {

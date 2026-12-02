@@ -61,7 +61,8 @@ export function buildErrorConfig(schema: SchemaNode, translate: Translate): Conf
 
   const visitProperties = ({ properties = {} }: SchemaNode, path: string[], key: string) => {
     for (const [name, node] of Object.entries(properties)) {
-      visit(node, [...path, name], node.i18nKey ?? (key ? `${key}.${name}` : name))
+      // the transformer joins and re-splits paths on `.`, so a dotted name is several segments to it
+      visit(node, [...path, ...name.split('.')], node.i18nKey ?? (key ? `${key}.${name}` : name))
     }
   }
 
