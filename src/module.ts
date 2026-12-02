@@ -1,5 +1,6 @@
 import { addComponentsDir, createResolver, defineNuxtModule } from '@nuxt/kit'
 import { defaultOptions } from './defaults'
+import type { I18nOptions } from './runtime/types'
 
 // export type * from './runtime/types'
 
@@ -10,6 +11,10 @@ export interface ModuleOptions {
    * @link https://liamederzeel.github.io/nuxt-schema-form/docs/getting-started#configuration
    */
   prefix?: string
+  /**
+   * Default i18n settings, can be overridden per form with `options.i18n`
+   */
+  i18n?: Omit<I18nOptions, 'translate'>
 }
 
 export default defineNuxtModule<ModuleOptions>({
@@ -26,6 +31,8 @@ export default defineNuxtModule<ModuleOptions>({
     const { resolve } = createResolver(import.meta.url)
     nuxt.options.alias['#schema-form'] = resolve('./runtime')
     nuxt.options.alias['#schema-form-types'] = resolve('./runtime/types')
+
+    nuxt.options.runtimeConfig.public.schemaForm = { i18n: options.i18n }
 
     addComponentsDir({
       path: resolve('./runtime/components'),

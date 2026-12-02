@@ -2,15 +2,25 @@
 import SComponent from './Component.vue'
 import convertToYup from '@ederzeel/json-schema-yup-transformer'
 import type { JsonSchema } from 'json-schema-library'
-import { computed, ref } from 'vue'
+import { computed, provide, ref } from 'vue'
+import { useRuntimeConfig } from '#imports'
 import type { Config } from '@ederzeel/json-schema-yup-transformer'
-import type { CustomValidation } from '#schema-form-types'
+import type { CustomValidation, I18nOptions } from '#schema-form-types'
 import { allowEmptyEnums, getCustomValidationErrors } from '../utils/validation'
+import { createMessagesTranslator } from '../utils/i18n'
+import { translateKey } from '../composables/useSchemaT'
 
 const props = defineProps<{
   schema: JsonSchema
-  options?: { customValidation?: CustomValidation[]; jsonSchemaYupTransfromer?: Config }
+  options?: { customValidation?: CustomValidation[]; jsonSchemaYupTransfromer?: Config; i18n?: I18nOptions }
 }>()
+
+const defaultI18n = (useRuntimeConfig().public.schemaForm as { i18n?: I18nOptions } | undefined)?.i18n
+const translator = computed(() => {
+  const i18n = { ...defaultI18n, ...props.options?.i18n }
+  return i18n.translate ?? createMessagesTranslator(i18n)
+})
+provide(translateKey, (key, params) => translator.value(key, params))
 
 const value = defineModel<Record<string, unknown>>({ required: true })
 const formRef = ref()
