@@ -17,7 +17,12 @@ const options = computed(() => ({
     messages: {
       en: { $form: { submit: 'Send' } },
       nl: {
-        $form: { optional: 'optioneel', select: 'Maak een keuze', submit: 'Verstuur' },
+        $form: {
+          optional: 'optioneel',
+          select: 'Maak een keuze',
+          submit: 'Verstuur',
+          errors: { required: '{label} is verplicht', enum: '{label} moet een van de beschikbare opties zijn' }
+        },
         firstname: { title: 'Voornaam', description: 'Voornaam van de deelnemer', placeholder: 'Jan' },
         tentAmount: { title: 'Aantal', enum: { '2': '2 personen' } },
         birthday: { title: 'Geboortedatum' }

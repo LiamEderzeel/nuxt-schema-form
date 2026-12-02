@@ -10,6 +10,7 @@ const schema = {
   properties: {
     name: { type: 'string', title: 'Name', minLength: 3 },
     age: { type: 'integer', minimum: 18 },
+    size: { type: 'string', title: 'Size', enum: ['s', 'm'] },
     address: {
       type: 'object',
       required: ['zip'],
@@ -25,7 +26,7 @@ const schema = {
 }
 
 const messages: Messages = {
-  $form: { errors: { required: '{label} is verplicht', minLength: '{label} heeft minimaal {minLength} tekens nodig' } },
+  $form: { errors: { required: '{label} is verplicht', minLength: '{label} heeft minimaal {minLength} tekens nodig', enum: '{label} moet een van {enum} zijn' } },
   name: { title: 'Naam' },
   address: { zip: { errors: { pattern: 'Postcode klopt niet' } } },
   tags: { $item: { label: { errors: { required: 'Label ontbreekt' } } } },
@@ -44,7 +45,7 @@ async function errorFor(data: object, path: string, extra?: Parameters<typeof me
   }
 }
 
-const valid = { name: 'Jan', 'user.email': 'a@b.nl', age: 20, address: { zip: '1234' }, tags: [{ label: 'a' }], custom: { code: 'ab' } }
+const valid = { size: 's', name: 'Jan', 'user.email': 'a@b.nl', age: 20, address: { zip: '1234' }, tags: [{ label: 'a' }], custom: { code: 'ab' } }
 
 describe('buildErrorConfig', () => {
   it('uses the generic message with the translated label', async () => {
@@ -65,6 +66,10 @@ describe('buildErrorConfig', () => {
 
   it('honors i18nKey overrides', async () => {
     expect(await errorFor({ ...valid, custom: { code: 'a' } }, 'custom.code')).toBe('Code te kort')
+  })
+
+  it('translates enum errors', async () => {
+    expect(await errorFor({ ...valid, size: 'x' }, 'size')).toBe('Size moet een van s,m zijn')
   })
 
   it('supports property names containing a dot', async () => {

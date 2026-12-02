@@ -11,9 +11,21 @@
     "action": "Actie",
     "errors": {
       "required": "{label} is verplicht",
+      "type": "{label} is geen geldige waarde",
+      "enum": "{label} moet een van de beschikbare opties zijn",
+      "const": "{label} heeft een ongeldige waarde",
+      "format": "{label} is geen geldige {format}",
+      "pattern": "{label} heeft een ongeldig formaat",
       "minLength": "{label} heeft minimaal {minLength} tekens nodig",
+      "maxLength": "{label} mag maximaal {maxLength} tekens hebben",
       "minimum": "{label} moet minimaal {minimum} zijn",
-      "type": "{label} is geen geldige waarde"
+      "maximum": "{label} mag maximaal {maximum} zijn",
+      "exclusiveMinimum": "{label} moet groter zijn dan {exclusiveMinimum}",
+      "exclusiveMaximum": "{label} moet kleiner zijn dan {exclusiveMaximum}",
+      "multipleOf": "{label} moet een veelvoud van {multipleOf} zijn",
+      "minItems": "Kies minimaal {minItems} bij {label}",
+      "maxItems": "Kies maximaal {maxItems} bij {label}",
+      "uniqueItems": "{label} mag geen dubbele waarden bevatten"
     }
   },
   "firstname": {
