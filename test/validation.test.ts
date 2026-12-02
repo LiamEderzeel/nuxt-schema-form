@@ -1,5 +1,6 @@
+import convertToYup from '@ederzeel/json-schema-yup-transformer'
 import { describe, expect, it } from 'vitest'
-import { getCustomValidationErrors } from '../src/runtime/utils/validation'
+import { allowEmptyEnums, getCustomValidationErrors } from '../src/runtime/utils/validation'
 import type { CustomValidation } from '../src/runtime/types'
 
 type State = { misc: { permission?: boolean; name?: string } }
@@ -52,5 +53,60 @@ describe('getCustomValidationErrors', () => {
     getCustomValidationErrors([spy], state)
 
     expect(received).toEqual([state])
+  })
+})
+
+describe('allowEmptyEnums', () => {
+  const object = (properties: Record<string, object>, required: string[] = []) => ({ type: 'object', required, properties })
+  const size = { type: 'string', enum: ['s', 'm'] }
+
+  const messages = async (schema: object, data: object) => {
+    try {
+      await convertToYup(allowEmptyEnums(schema), {})!.validate(data, { abortEarly: false })
+      return []
+    } catch (e) {
+      return (e as { errors: string[] }).errors
+    }
+  }
+
+  it('reports an empty required select as required', async () => {
+    expect(await messages(object({ size }, ['size']), { size: '' })).toEqual(['Size is required'])
+  })
+
+  it('accepts an empty optional select', async () => {
+    expect(await messages(object({ size }), { size: '' })).toEqual([])
+  })
+
+  it('still rejects values that are not an option', async () => {
+    expect(await messages(object({ size }, ['size']), { size: 'x' })).toEqual([
+      'Size does not match any of the enumerables'
+    ])
+  })
+
+  it('handles nested objects and array items', async () => {
+    const schema = object({
+      address: object({ size }),
+      rows: { type: 'array', items: object({ size }, ['size']) }
+    })
+    expect(await messages(schema, { address: { size: '' }, rows: [{ size: '' }] })).toEqual(['Size is required'])
+  })
+
+  it('handles nullable string types', async () => {
+    expect(await messages(object({ size: { ...size, type: ['string', 'null'] } }), { size: '' })).toEqual([])
+  })
+
+  it('does not change the original schema or enums that already allow an empty value', () => {
+    const schema = object({ size, other: { type: 'string', enum: ['', 'a'] } })
+    const copy = structuredClone(schema)
+    const result = allowEmptyEnums(schema)
+
+    expect(schema).toEqual(copy)
+    expect((result.properties.size as typeof size).enum).toEqual(['', 's', 'm'])
+    expect((result.properties.other as typeof size).enum).toEqual(['', 'a'])
+  })
+
+  it('leaves enums of array items alone', () => {
+    const schema = object({ days: { type: 'array', items: size } })
+    expect(allowEmptyEnums(schema)).toEqual(schema)
   })
 })

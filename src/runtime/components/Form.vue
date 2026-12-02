@@ -5,7 +5,7 @@ import type { JsonSchema } from 'json-schema-library'
 import { computed, ref } from 'vue'
 import type { Config } from '@ederzeel/json-schema-yup-transformer'
 import type { CustomValidation } from '#schema-form-types'
-import { getCustomValidationErrors } from '../utils/validation'
+import { allowEmptyEnums, getCustomValidationErrors } from '../utils/validation'
 
 const props = defineProps<{
   schema: JsonSchema
@@ -22,7 +22,7 @@ async function onSubmit(_event: unknown) {
 }
 
 const formValidationSchema = computed(() => {
-  return convertToYup(props.schema, props?.options?.jsonSchemaYupTransfromer ?? {})
+  return convertToYup(allowEmptyEnums(props.schema), props?.options?.jsonSchemaYupTransfromer ?? {})
 })
 
 // UForm runs this alongside the schema, so custom checks also block submit and show live errors
