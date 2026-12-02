@@ -54,6 +54,16 @@ describe('getCustomValidationErrors', () => {
 
     expect(received).toEqual([state])
   })
+
+  it('translates messages and falls back to the literal text', () => {
+    const translate = (key: string, params?: Record<string, unknown>) =>
+      key === 'Permission is required' ? `nl:${String(params?.field)}` : undefined
+
+    expect(getCustomValidationErrors([permission, name], { misc: { name: 'admin' } }, translate)).toEqual([
+      { name: 'misc.permission', message: 'nl:misc.permission' },
+      { name: 'misc.name', message: 'Name must not be admin' }
+    ])
+  })
 })
 
 describe('allowEmptyEnums', () => {
