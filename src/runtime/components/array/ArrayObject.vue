@@ -246,7 +246,7 @@ const hidden = ref(false)
               v-bind="items"
               :isRequired="false"
               class="mt-4"
-              @update:model-value="(event: Record<string, unknown>) => onInput(event, row.index)"
+              @update:model-value="(event: unknown) => onInput(event as Record<string, unknown>, row.index)"
               @submit="() => emit('submit')"
             />
           </div>
@@ -265,7 +265,7 @@ const hidden = ref(false)
           :isRequired="false"
           class="mt-4"
           :setHidden="setHiddenSelf"
-          @update:model-value="(event: Record<string, unknown>) => (model.value = event)"
+          @update:model-value="(event: unknown) => (model.value = event as Record<string, unknown>)"
           @submit="() => emit('submit')"
         />
         <div class="mt-4 flex gap-2 justify-end">
