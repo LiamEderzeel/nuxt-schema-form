@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import {
   chainTranslators,
   createMessagesTranslator,
+  createTranslator,
   createVueI18nTranslator,
   fieldKey,
   findVueI18n,
@@ -127,5 +128,38 @@ describe('findVueI18n', () => {
   it('returns undefined when vue-i18n is not installed', () => {
     expect(findVueI18n(host(undefined, undefined))).toBeUndefined()
     expect(findVueI18n(host(undefined, { locale: ref('en') }))).toBeUndefined()
+  })
+})
+
+describe('createTranslator', () => {
+  const libMessages: Record<string, string> = { 'name.title': 'Name (lib en)' }
+  const lib = {
+    locale: ref('en'),
+    te: (key: string) => key in libMessages,
+    t: (key: string) => libMessages[key]!
+  }
+  const messages = { nl: { 'name.title': 'Naam', 'name.description': 'Omschrijving' } }
+
+  it('asks vue-i18n first when the form follows the app locale', () => {
+    const t = createTranslator({ messages: { en: { 'name.description': 'Description' } } }, lib)
+    expect(t('name.title')).toBe('Name (lib en)')
+    expect(t('name.description')).toBe('Description')
+  })
+
+  it('skips vue-i18n when the form asks for another locale', () => {
+    const t = createTranslator({ locale: 'nl', messages }, lib)
+    expect(t('name.title')).toBe('Naam')
+  })
+
+  it('still consults vue-i18n when the explicit locale matches', () => {
+    expect(createTranslator({ locale: 'en', messages }, lib)('name.title')).toBe('Name (lib en)')
+  })
+
+  it('puts an explicit translate function first', () => {
+    expect(createTranslator({ translate: () => 'custom' }, lib)('name.title')).toBe('custom')
+  })
+
+  it('works without vue-i18n', () => {
+    expect(createTranslator({ locale: 'nl', messages })('name.title')).toBe('Naam')
   })
 })

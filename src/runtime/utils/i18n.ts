@@ -74,3 +74,18 @@ export function chainTranslators(...translators: (Translate | undefined)[]): Tra
     return undefined
   }
 }
+
+/**
+ * vue-i18n is skipped when the form asks for another locale than the app's, otherwise two languages would mix.
+ */
+export function createTranslator(options: I18nOptions & { translate?: Translate }, vueI18n?: VueI18nLike): Translate {
+  const { translate, ...messageOptions } = options
+  const locale = resolveLocale(options, vueI18n && unref(vueI18n.locale))
+  const useVueI18n = vueI18n && locale === unref(vueI18n.locale)
+
+  return chainTranslators(
+    translate,
+    useVueI18n ? createVueI18nTranslator(vueI18n) : undefined,
+    createMessagesTranslator({ ...messageOptions, locale })
+  )
+}
