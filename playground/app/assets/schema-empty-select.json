@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "required": ["requiredSelect"],
+  "properties": {
+    "requiredSelect": {
+      "title": "Required select",
+      "description": "Left empty, submit should report it as missing",
+      "type": "string",
+      "enum": ["a", "b", "c"],
+      "enum_titles": ["Option A", "Option B", "Option C"]
+    },
+    "optionalSelect": {
+      "title": "Optional select",
+      "description": "Left empty, submit should go through",
+      "type": "string",
+      "enum": ["a", "b", "c"],
+      "enum_titles": ["Option A", "Option B", "Option C"]
+    }
+  }
+}
