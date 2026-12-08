@@ -1,4 +1,4 @@
-import type { CustomValidation } from '../types'
+import type { CustomValidation, Translate } from '../types'
 
 export type CustomValidationError = {
   name: string
@@ -7,13 +7,14 @@ export type CustomValidationError = {
 
 export function getCustomValidationErrors(
   customValidation: CustomValidation[] | undefined,
-  state: unknown
+  state: unknown,
+  translate?: Translate
 ): CustomValidationError[] {
   if (!customValidation) return []
 
   return customValidation
     .filter(({ validate }) => !validate(state))
-    .map(({ field, message }) => ({ name: field, message }))
+    .map(({ field, message }) => ({ name: field, message: translate?.(message, { field }) ?? message }))
 }
 
 type SchemaNode = {

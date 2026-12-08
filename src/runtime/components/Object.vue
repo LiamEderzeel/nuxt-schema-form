@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import SComponent from './Component.vue'
+import { useFieldText } from '../composables/useFieldText'
 import type { Layout } from '../types'
 
 const props = defineProps<{
   id: string
+  i18nKey?: string
   title?: string
   description?: string
   jsonSchemaPath: string
@@ -19,6 +21,8 @@ const props = defineProps<{
 type PropertiesType = {
   [key: string]: Record<string, unknown>
 }
+const text = useFieldText(props)
+const childKey = (key: string) => (props.i18nKey ? `${props.i18nKey}.${key}` : undefined)
 type Row = { key: string; fields: string[]; columns: string }
 
 const emit = defineEmits(['update:modelValue', 'submit'])
@@ -59,8 +63,8 @@ const rows = computed((): Row[] => {
 
 <template>
   <div>
-    <h2 v-if="props.title" class="mb-4 text-2xl leading-none tracking-tight">{{ props.title }}</h2>
-    <p v-if="props.description" class="mb-4">{{ props.description }}</p>
+    <h2 v-if="text.title.value" class="mb-4 text-2xl leading-none tracking-tight">{{ text.title.value }}</h2>
+    <p v-if="text.description.value" class="mb-4">{{ text.description.value }}</p>
 
     <div
       v-for="row of rows"
@@ -72,6 +76,7 @@ const rows = computed((): Row[] => {
         v-for="key of row.fields"
         :id="id.length <= 0 ? `${key}` : `${id}.${key}`"
         :key="key"
+        :i18n-key="childKey(key)"
         :model-value="modelValue[key]"
         :json-schema-path="jsonSchemaPath?.length <= 0 ? `properties.${key}` : `${jsonSchemaPath}.properties.${key}`"
         v-bind="properties[key]"

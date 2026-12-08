@@ -2,15 +2,32 @@
 import SComponent from './Component.vue'
 import convertToYup from '@ederzeel/json-schema-yup-transformer'
 import type { JsonSchema } from 'json-schema-library'
-import { computed, ref } from 'vue'
+import { computed, nextTick, provide, ref, unref, watch } from 'vue'
+import { useNuxtApp, useRuntimeConfig } from '#imports'
 import type { Config } from '@ederzeel/json-schema-yup-transformer'
-import type { CustomValidation } from '#schema-form-types'
+import type { CustomValidation, I18nOptions, Translate } from '#schema-form-types'
 import { allowEmptyEnums, getCustomValidationErrors } from '../utils/validation'
+import { buildErrorConfig, mergeErrors } from '../utils/errors'
+import { createTranslator, findVueI18n, resolveLocale } from '../utils/i18n'
+import { defaultDateFormat, i18nContextKey } from '../composables/useSchemaT'
 
 const props = defineProps<{
   schema: JsonSchema
-  options?: { customValidation?: CustomValidation[]; jsonSchemaYupTransfromer?: Config }
+  options?: { customValidation?: CustomValidation[]; jsonSchemaYupTransfromer?: Config; i18n?: I18nOptions }
 }>()
+
+const defaultI18n = (useRuntimeConfig().public.schemaForm as { i18n?: I18nOptions } | undefined)?.i18n
+// Present when vue-i18n or @nuxtjs/i18n is installed
+const vueI18n = findVueI18n(useNuxtApp())
+const i18nOptions = computed(() => ({ ...defaultI18n, ...props.options?.i18n }))
+const locale = computed(() => resolveLocale(i18nOptions.value, vueI18n && unref(vueI18n.locale)))
+const translator = computed(() => createTranslator(i18nOptions.value, vueI18n))
+const translate: Translate = (key, params) => translator.value(key, params)
+provide(i18nContextKey, {
+  translate,
+  locale,
+  dateFormat: computed(() => i18nOptions.value.dateFormat ?? defaultDateFormat)
+})
 
 const value = defineModel<Record<string, unknown>>({ required: true })
 const formRef = ref()
@@ -21,13 +38,28 @@ async function onSubmit(_event: unknown) {
   emit('submit', value.value)
 }
 
+// Messages are resolved while converting, so a locale change rebuilds the schema
 const formValidationSchema = computed(() => {
-  return convertToYup(allowEmptyEnums(props.schema), props?.options?.jsonSchemaYupTransfromer ?? {})
+  const config = props.options?.jsonSchemaYupTransfromer ?? {}
+  const schema = allowEmptyEnums(props.schema)
+  return convertToYup(schema, {
+    ...config,
+    errors: mergeErrors(buildErrorConfig(schema, translate), config.errors)
+  })
 })
+
+watch(
+  formValidationSchema,
+  async () => {
+    await nextTick()
+    if (formRef.value?.errors?.length) formRef.value.validate({ silent: true })
+  },
+  { flush: 'post' }
+)
 
 // UForm runs this alongside the schema, so custom checks also block submit and show live errors
 const validateCustom = (state: Record<string, unknown>) =>
-  getCustomValidationErrors(props.options?.customValidation, state)
+  getCustomValidationErrors(props.options?.customValidation, state, translate)
 
 const validateFields = async (fields: string[]) => {
   let allValid = true
@@ -82,7 +114,7 @@ const setHidden = (value: boolean) => (isHidden.value = value)
 
         <div class="mt-4 flex gap-2 justify-end">
           <slot name="submit">
-            <UButton class="btn mt-4" type="submit"> Submit </UButton>
+            <UButton class="btn mt-4" type="submit"> {{ translate('$form.submit') ?? 'Submit' }} </UButton>
           </slot>
         </div>
       </UForm>

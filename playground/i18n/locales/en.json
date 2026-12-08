@@ -1,0 +1,58 @@
+{
+  "$form": {
+    "optional": "optional",
+    "select": "Make a selection",
+    "selectDate": "Select a date",
+    "submit": "Submit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "edit",
+    "delete": "delete",
+    "action": "Action",
+    "errors": {
+      "required": "{label} is required",
+      "type": "{label} is not a valid {type}",
+      "enum": "{label} must be one of the available options",
+      "const": "{label} has an invalid value",
+      "format": "{label} is not a valid {format}",
+      "pattern": "{label} has an invalid format",
+      "minLength": "{label} needs at least {minLength} characters",
+      "maxLength": "{label} can have at most {maxLength} characters",
+      "minimum": "{label} must be at least {minimum}",
+      "maximum": "{label} must be at most {maximum}",
+      "exclusiveMinimum": "{label} must be greater than {exclusiveMinimum}",
+      "exclusiveMaximum": "{label} must be less than {exclusiveMaximum}",
+      "multipleOf": "{label} must be a multiple of {multipleOf}",
+      "minItems": "Select at least {minItems} for {label}",
+      "maxItems": "Select at most {maxItems} for {label}",
+      "uniqueItems": "{label} cannot contain duplicates"
+    }
+  },
+  "firstname": {
+    "title": "First name",
+    "description": "Participant's first name",
+    "placeholder": "Jane"
+  },
+  "tentAmount": {
+    "title": "Tent size",
+    "description": "How many children fit in your tent?",
+    "placeholder": "Pick a size",
+    "enum": {
+      "1": "Just me",
+      "2": "2 people",
+      "3": "3 people",
+      "4": "4 people"
+    }
+  },
+  "birthday": {
+    "title": "Birthday"
+  },
+  "days": {
+    "title": "Days",
+    "placeholder": "Pick days",
+    "enum": {
+      "monday": "Monday",
+      "tuesday": "Tuesday"
+    }
+  }
+}

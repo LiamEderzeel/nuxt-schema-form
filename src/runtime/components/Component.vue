@@ -16,6 +16,7 @@ type Properties = {
 
 export type SComponentProps = {
   id?: string
+  i18nKey?: string
   title?: string
   renderer?: string
   type?: string | unknown[]
@@ -70,6 +71,7 @@ const Render = () => {
     if (format === 'full-date') {
       return h(SDate, {
         id: props.id,
+      i18nKey: props.i18nKey,
         title: props.title,
         description: props.description,
         type: props.type,
@@ -83,8 +85,10 @@ const Render = () => {
     } else if (eenum) {
       return h(SSelect, {
         id: props.id,
+      i18nKey: props.i18nKey,
         title: props.title,
         description: props.description,
+        placeholder: props.placeholder,
         enum: eenum,
         enum_titles: props.enum_titles,
         isRequired: props.isRequired,
@@ -97,8 +101,10 @@ const Render = () => {
     } else {
       return h(SInputField, {
         id: props.id,
+      i18nKey: props.i18nKey,
         title: props.title,
         description: props.description,
+        placeholder: props.placeholder,
         isRequired: props.isRequired,
         type,
         jsonSchemaPath: `${props.jsonSchemaPath}.${props.id}`,
@@ -111,6 +117,7 @@ const Render = () => {
   } else if (type === 'number' || type === 'integer') {
     return h(SInputNumber, {
       id: props.id,
+      i18nKey: props.i18nKey,
       title: props.title,
       description: props.description,
       type,
@@ -124,6 +131,7 @@ const Render = () => {
   } else if (type === 'boolean') {
     return h(SToggle, {
       id: props.id,
+      i18nKey: props.i18nKey,
       title: props.title,
       description: props.description,
       isRequired: props.isRequired,
@@ -139,6 +147,7 @@ const Render = () => {
 
     return h(SObject, {
       id: props.id,
+      i18nKey: props.i18nKey,
       title: props.title,
       description: props.description,
       properties: props.properties,
@@ -158,8 +167,10 @@ const Render = () => {
 
     return h(SArray, {
       id: props.id,
+      i18nKey: props.i18nKey,
       title: props.title,
       description: props.description,
+      placeholder: props.placeholder,
       items: props.items,
       isRequired: props.isRequired,
       minItems: props.minItems,

@@ -1,15 +1,20 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { useFieldText } from '../composables/useFieldText'
+import { useSchemaT } from '../composables/useSchemaT'
+import { computed, ref, watch } from 'vue'
 import { CalendarDate, DateFormatter, getLocalTimeZone } from '@internationalized/date'
 
 const props = defineProps<{
   id: string
+  i18nKey?: string
   title?: string
   description?: string
   isRequired: boolean
 }>()
+const text = useFieldText(props)
 
-const df = new DateFormatter('nl-NL', { dateStyle: 'medium' })
+const { locale, dateFormat } = useSchemaT()
+const df = computed(() => new DateFormatter(locale.value, dateFormat.value))
 
 const value = defineModel<string>({ required: true, default: new Date().toISOString() })
 const valueDate = new Date(value.value)
@@ -24,14 +29,14 @@ const open = ref(false)
 <template>
   <div>
     <UFormField
-      :label="props.title || id"
-      :hint="!props.isRequired ? 'optional' : undefined"
-      :description="props.description"
+      :label="text.label.value"
+      :hint="text.hint.value"
+      :description="text.description.value"
       :name="props.id"
     >
       <UPopover v-model:open="open">
         <UButton color="neutral" variant="subtle" icon="i-lucide-calendar" class="w-full" @click="() => (open = true)">
-          {{ value ? df.format(date.toDate(getLocalTimeZone())) : 'Select a date' }}
+          {{ value ? df.format(date.toDate(getLocalTimeZone())) : text.t('$form.selectDate', 'Select a date') }}
         </UButton>
 
         <template #content>

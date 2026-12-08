@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { useFieldText } from '../composables/useFieldText'
 
 const props = defineProps<{
   id: string
+  i18nKey?: string
   title?: string
   description?: string
   placeholder?: string
@@ -10,8 +12,9 @@ const props = defineProps<{
   enum_titles?: string[]
   isRequired: boolean
 }>()
+const text = useFieldText(props)
 
-const options = computed(() => props.enum.map((x, i) => ({ label: props?.enum_titles?.[i] ?? x, value: x })))
+const options = computed(() => text.enumOptions(props.enum, props.enum_titles))
 
 const value = defineModel<string>({ default: '' })
 </script>
@@ -19,13 +22,13 @@ const value = defineModel<string>({ default: '' })
 <template>
   <div>
     <UFormField
-      :label="props.title || id"
-      :hint="!props.isRequired ? 'optional' : undefined"
-      :description="props.description"
+      :label="text.label.value"
+      :hint="text.hint.value"
+      :description="text.description.value"
       :name="props.id"
     >
       <USelect
-        :placeholder="props.placeholder || 'Make a selection'"
+        :placeholder="text.placeholder.value || text.t('$form.select', 'Make a selection')"
         :items="options"
         value-attribute="value"
         option-attribute="key"

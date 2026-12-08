@@ -1,0 +1,58 @@
+{
+  "$form": {
+    "optional": "optioneel",
+    "select": "Maak een keuze",
+    "selectDate": "Kies een datum",
+    "submit": "Verstuur",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "edit": "bewerken",
+    "delete": "verwijderen",
+    "action": "Actie",
+    "errors": {
+      "required": "{label} is verplicht",
+      "type": "{label} is geen geldige waarde",
+      "enum": "{label} moet een van de beschikbare opties zijn",
+      "const": "{label} heeft een ongeldige waarde",
+      "format": "{label} is geen geldige {format}",
+      "pattern": "{label} heeft een ongeldig formaat",
+      "minLength": "{label} heeft minimaal {minLength} tekens nodig",
+      "maxLength": "{label} mag maximaal {maxLength} tekens hebben",
+      "minimum": "{label} moet minimaal {minimum} zijn",
+      "maximum": "{label} mag maximaal {maximum} zijn",
+      "exclusiveMinimum": "{label} moet groter zijn dan {exclusiveMinimum}",
+      "exclusiveMaximum": "{label} moet kleiner zijn dan {exclusiveMaximum}",
+      "multipleOf": "{label} moet een veelvoud van {multipleOf} zijn",
+      "minItems": "Kies minimaal {minItems} bij {label}",
+      "maxItems": "Kies maximaal {maxItems} bij {label}",
+      "uniqueItems": "{label} mag geen dubbele waarden bevatten"
+    }
+  },
+  "firstname": {
+    "title": "Voornaam",
+    "description": "Voornaam van de deelnemer",
+    "placeholder": "Jan"
+  },
+  "tentAmount": {
+    "title": "Tentgrootte",
+    "description": "Hoeveel kinderen passen in je tent?",
+    "placeholder": "Kies een grootte",
+    "enum": {
+      "1": "Alleen ik",
+      "2": "2 personen",
+      "3": "3 personen",
+      "4": "4 personen"
+    }
+  },
+  "birthday": {
+    "title": "Geboortedatum"
+  },
+  "days": {
+    "title": "Dagen",
+    "placeholder": "Kies dagen",
+    "enum": {
+      "monday": "Maandag",
+      "tuesday": "Dinsdag"
+    }
+  }
+}
